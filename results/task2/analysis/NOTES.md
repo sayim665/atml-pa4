@@ -51,7 +51,7 @@ Produced by `python -m task2.analysis` from `results/task2`. Hardware: Kaggle T4
   (relative MSE 0.0098).
 * Systems: question scoring costs about 82 ms per prompt (q_proj hooks + FP32 softmax over the context).
   Eviction lowers allocated memory (peak 3.36 vs 3.72 GiB), but INT4/hybrid are dequantized before ordinary SDPA,
-  so their allocated memory equals FP16. Prefill peak (4.0 GiB) is the same for all policies because compression
+  so their allocated memory equals FP16. Prefill peak (3.8 GiB at ~2k and 6.1 GiB at ~4k context) is the same for all policies because compression
   happens after a full prefill. Packed bytes match the formula exactly. Measured separately at L = 4096:
   unpacking before each decode step adds about 11 ms per 49 ms step at batch 1 (+23%) and 66 ms per 240 ms at
   batch 8 (+27%).
