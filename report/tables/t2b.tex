@@ -1,0 +1,10 @@
+Dense & mixed & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+Dense & near & -- & -- & 1.000 & 0.999 & 1.000 \\
+Dense + test-time $W{=}64$ & mixed & 0.259 & 0.244 & 1.000 & 0.015 & 0.224 \\
+Window $W{=}64$ & near & 0.260 & 0.243 & 1.000 & 0.015 & 0.224 \\
+Window $W{=}64$ & mixed & -- & -- & 0.070 & 0.014 & 0.041 \\
+Linear (ELU+1) & mixed & 0.991 & 0.706 {\scriptsize[0.14--1.00]} & 0.771 & 0.775 & 0.775 {\scriptsize[0.34--0.99]} \\
+Local + dilated & mixed & 0.391 {\scriptsize[0.27--0.47]} & -- & 0.065 & 0.063 & 0.064 \\
+B3 hybrid (local + linear) & mixed & -- & -- & 0.065 & 0.063 & 0.063 \\
+\midrule
+Guess among present values ($1/K$) & & 0.250 & 0.125 & 0.062 & 0.062 & 0.062 \\
