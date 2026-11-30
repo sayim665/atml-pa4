@@ -1,5 +1,5 @@
 \documentclass{article}
-\usepackage[final]{neurips_2026}
+\usepackage[main, final]{neurips_2026}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -20,8 +20,11 @@
 \setlength{\abovecaptionskip}{3pt}
 
 \newcommand{\pp}{\,pp}
+\makeatletter
+\newcommand{\inputtable}[1]{\@@input #1 }
+\makeatother
 
-\title{Where Do the Savings Go? Compression, Context Memory\\and Speculative Decoding on a Single T4}
+\title{Where Do the Savings Go?\\Compression, Context Memory and Speculative Decoding on a Single T4}
 
 \author{
   Sayim Mushtaq \\
@@ -67,7 +70,7 @@ Packed bytes include metadata, AWQ scales and the 467~MB of never-compressed FP1
 \toprule
 Condition & Storage (MB) & WikiText-2 PPL & C4 PPL & HellaSwag acc\_norm (\%) & Calib.\ err.\\
 \midrule
-\input{tables/t1_main.tex}
+\inputtable{tables/t1_main.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -117,7 +120,7 @@ AWQ-style scaling (mostly $\alpha=0.3$--0.4) lowered calibration error for 98--9
 \cmidrule(lr){5-7}
 Model & regime & mixed & mixed & near & far & mixed\\
 \midrule
-\input{tables/t2b.tex}
+\inputtable{tables/t2b.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -133,12 +136,12 @@ The B3 hybrid falsified all three parts of our prediction: every seed sits at 0.
 \label{tab:t2c}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{lrrlrrrrrr}
 \toprule
 Policy & Bytes \% & Acc.\ & $\Delta$ acc.\ (pp) & NLL & KL & Top-1 \% & Evid.\ \% & Prep & ms/tok\\
 \midrule
-\input{tables/t2c.tex}
+\inputtable{tables/t2c.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -171,14 +174,14 @@ We wrote our own LoRA \citep{lora} ($r=8$, $\alpha=16$, q/k/v/o, 1.08M parameter
 \cmidrule(lr){4-6}\cmidrule(lr){8-10}
 Draft & Cost (s) & Updates & Math & Familiar & Shifted & rollouts & Math & Familiar & Shifted\\
 \midrule
-\input{tables/t3_distill.tex}
+\inputtable{tables/t3_distill.tex}
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Results and analysis}
 
-\textbf{What distillation changed} (Table~\ref{tab:t3d}). Training KL falls in all runs (Appendix Figure~\ref{fig:t3curves}), but on math the original draft already reaches 88.1\% expected acceptance and no student moves it by more than 0.5 points. Every gain is on the familiar short-form templates, where forward KL to the teacher drops from 0.37 to 0.22--0.24 nats and expected acceptance rises by +4.3 to +4.5 points off-policy and +2.9 to +3.2 on-policy, concentrated in the first 16 response tokens where formats are decided (Appendix Figure~\ref{fig:t3pos}). The held-out templates do not improve at all (82.3 vs 81.3--82.2): the students learned the training formats, not the teacher in general, the workload-shift problem that online draft adaptation targets \citep{osd}. Accuracy shows the same split. Familiar templates jump from 75.0\% to 95--97\%, above the target's 93.3\%, while held-out templates drop slightly and math does not improve. On-policy students get worse at math (17.5--23.3\% vs 31.7\%; $-$14.2\pp{} [$-$23.3, $-$5.8] for seed 6305). They hit the 512-token cap twice as often (25--28\% vs 12.5\%), so learning on their own long, noisy rollouts seems to have reinforced rambling.
+\textbf{What distillation changed} (Table~\ref{tab:t3d}). Training KL falls in all runs (Appendix Figure~\ref{fig:t3curves}), but on math the original draft already reaches 88.1\% expected acceptance and no student moves it by more than 0.5 points. Every gain is on the familiar short-form templates, where forward KL to the teacher drops from 0.37 to 0.22--0.24 nats and expected acceptance rises by +4.3 to +4.5 points off-policy and +2.9 to +3.2 on-policy, concentrated in the first 16 response tokens where formats are decided (Appendix Figure~\ref{fig:t3pos}). Reverse KL tells a different story: training on forward KL lowers it on the familiar templates (0.43 to 0.29--0.33) but raises it on math (0.19 to 0.20--0.22) and on held-out templates (0.38 to 0.39--0.43), the mass-covering side effect of the forward objective. The held-out templates do not improve at all (82.3 vs 81.3--82.2): the students learned the training formats, not the teacher in general, the workload-shift problem that online draft adaptation targets \citep{osd}. Accuracy shows the same split. Familiar templates jump from 75.0\% to 95--97\%, above the target's 93.3\%, while held-out templates drop slightly and math does not improve. On-policy students get worse at math (17.5--23.3\% vs 31.7\%; $-$14.2\pp{} [$-$23.3, $-$5.8] for seed 6305). They hit the 512-token cap twice as often (25--28\% vs 12.5\%), so learning on their own long, noisy rollouts seems to have reinforced rambling.
 
 Off-policy beat on-policy on the shared banks by 0.2--1.3 points (7 of 8 seed-matched intervals exclude zero; seed spread within a method at most 0.4). On the students' own rollouts all four are within 0.8 points and beat the original (Appendix Figure~\ref{fig:t3banks}), and the on-policy students are not even best on their own rollouts, so on-policy training bought no measurable advantage on its own state distribution. It did cost 4.5--4.6$\times$ more wall time, 92\% of it spent sampling. With 40k tokens and a target that already agrees with the draft on most math tokens, the benefits of on-policy exposure reported by \citet{gkd} and \citet{distillspec} did not appear.
 
@@ -187,12 +190,12 @@ Off-policy beat on-policy on the shared banks by 0.2--1.3 points (7 of 8 seed-ma
 \label{tab:t3s}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{lrrrrrrrrrl}
 \toprule
 Draft & $\gamma$ & Acc/exam & Acc/prop & Tok/round & Passes/tok & Draft fw/tok & ms/tok & $\hat S$ & $S$ & Per-prompt ratio\\
 \midrule
-\input{tables/t3_spec.tex}
+\inputtable{tables/t3_spec.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -208,7 +211,7 @@ Draft & $\gamma$ & Acc/exam & Acc/prop & Tok/round & Passes/tok & Draft fw/tok &
 
 Expected acceptance on the fixed exact-speculative bank predicts the empirical rate within 2 points on math and 5 on short-form prompts, with no consistent bias (Appendix Figure~\ref{fig:t3exp}). Per proposed token, acceptance falls to 0.71--0.73 at $\gamma=4$ because rejections end rounds early. Workload acts mainly through output length. Math runs to the cap and gets the best speedup (0.98 at $\gamma=2$), while short answers average 15--21 tokens, so prefill becomes 7--11\% of the time and the speedup falls to 0.68--0.87. On the two-token answer ``June'' every draft runs at half the target's speed. Distillation improves the paired throughput ratio by only 0.5--2.6 points, significant for two of eight draft/$\gamma$ pairs. Even with EOS ignored (fixed 64 tokens), $\gamma=2$ only breaks even (0.97--1.00).
 
-\textbf{Consistency and practical cost.} Speculative outputs match target-only length and EOS statistics on math at both $\gamma$. On short prompts at $\gamma=2$ they stop at EOS less often (88.8\% vs 96.7\%), but that reference is one target-only realization shared by all drafts through common seeds, and the separately seeded $\gamma=4$ reference gives 90.0\% against 91.8\%, so we attribute the gap to the reference. The supplied teacher bank cannot serve as this check: the course script left Qwen's default \texttt{repetition\_penalty=1.1} active, and its long math prefixes have target entropy 0.75 against 0.27 on our exact-speculative ones (Appendix~\ref{app:compute}). Merging an adapter takes 0.01~s and changes logits by at most 0.29, and it matters: unmerged, each draft step is 51\% slower. Against the original draft, off-policy students recover their 500~s of training after 8k--26k requests and on-policy students after 63k--217k. Against plain target decoding they never do on this hardware.
+\textbf{Consistency and practical cost.} Speculative outputs match target-only length and EOS statistics on math at both $\gamma$. On short prompts at $\gamma=2$ they stop at EOS less often (88.8\% vs 96.7\%), but that reference is one target-only realization shared by all drafts through common seeds, and the separately seeded $\gamma=4$ reference gives 90.0\% against 91.8\%, so we attribute the gap to the reference. The supplied teacher bank cannot serve as this check: the course script left Qwen's default \texttt{repetition\_penalty=1.1} active, and its long math prefixes have target entropy 0.75 against 0.27 on our exact-speculative ones (Appendix~\ref{app:compute}). Keeping both models resident costs memory too: every speculative condition peaks at 3.95~GiB allocated. Merging an adapter takes 0.01~s and changes logits by at most 0.29, and it matters: unmerged, each draft step is 51\% slower. Against the original draft, off-policy students recover their 500~s of training after 8k--26k requests and on-policy students after 63k--217k. Against plain target decoding they never do on this hardware.
 
 % ======================================================================
 \section{Conclusion}
@@ -249,15 +252,18 @@ Across the three tasks, methods that use information about the data (activation 
 \end{thebibliography}
 
 % ======================================================================
-\newpage
 \appendix
+% compact appendix spacing
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
 
 \section{Compute, implementation details and deviations}
 \label{app:compute}
 
 \textbf{Compute.} Everything ran on Kaggle (2$\times$ Tesla T4, PyTorch 2.11.0+cu130, Python 3.13, \texttt{transformers}~4.57.1, \texttt{huggingface\_hub}~0.36.2). The Task~1 main run took 41~min (pruning on one GPU, quantization on the other), followed by a separate run for the Fisher candidate. Task~2 took 52~min for Part A, B1/B2 and C, plus a short B3 run and a 3-minute run that recorded the Part C selections. Task~3 took 3~h~20~min. The README maps every run to the commit it executed. Model revisions: base \texttt{8faed76}, instruct target \texttt{989aa79}, draft \texttt{7ae5576}. Course data: \texttt{atml-pa4-datasets} at \texttt{6a0a9ec}.
 
-\textbf{Deviations and caveats.} (1) The course \texttt{--prefix-banks} script passes \texttt{generator=} to \texttt{generate}, which \texttt{transformers}~4.57.1 rejects. We seeded with \texttt{torch.manual\_seed} using the same seeds instead. (2) That script overrides temperature, top-$p$ and top-$k$, but not Qwen's \texttt{repetition\_penalty=1.1}, so the supplied teacher and original-draft banks are not pure model samples. Our exact-speculative and student banks are. We therefore do not use the teacher-vs-speculative bank comparison as the sampler consistency check (Section~\ref{sec:task3}). (3) Wanda norms and AWQ statistics are collected once from the unchanged model. (4) The projection-level Fisher Q3 was added after the first Task~1 run, whose uniform conditions already had test numbers. The final choice still used development NLL only, and the block-level allocations are reported. (5) The P3 75\% selection is at the edge of the $\lambda$ grid. (6) Task~3 steps the optimizer at the first response boundary after at least 256 scored tokens rather than at exactly 256 (mean about 290 tokens per update), and token quotas are matched exactly. (7) The Task~3 run finished every stage, but its final archive step used a wrong path; a separate CPU notebook repackaged the outputs without changing them. (8) Target-only reference runs share seeds across drafts, so each $\gamma$ has a single reference realization. (9) Part C quality runs use dequantized caches, and real packing is benchmarked separately. (10) Window and dilated MQAR models use dense boolean masks.
+\textbf{Deviations and caveats.} (1) The course \texttt{-{}-prefix-banks} script passes \texttt{generator=} to \texttt{generate}, which \texttt{transformers}~4.57.1 rejects. We seeded with \texttt{torch.manual\_seed} using the same seeds instead. (2) That script overrides temperature, top-$p$ and top-$k$, but not Qwen's \texttt{repetition\_penalty=1.1}, so the supplied teacher and original-draft banks are not pure model samples. Our exact-speculative and student banks are. We therefore do not use the teacher-vs-speculative bank comparison as the sampler consistency check (Section~\ref{sec:task3}). (3) Wanda norms and AWQ statistics are collected once from the unchanged model. (4) The projection-level Fisher Q3 was added after the first Task~1 run, whose uniform conditions already had test numbers. The final choice still used development NLL only, and the block-level allocations are reported. (5) The P3 75\% selection is at the edge of the $\lambda$ grid. (6) Task~3 steps the optimizer at the first response boundary after at least 256 scored tokens rather than at exactly 256 (mean about 290 tokens per update), and token quotas are matched exactly. (7) The Task~3 run finished every stage, but its final archive step used a wrong path; a separate CPU notebook repackaged the outputs without changing them. (8) Target-only reference runs share seeds across drafts, so each $\gamma$ has a single reference realization. (9) Part C quality runs use dequantized caches, and real packing is benchmarked separately. (10) Window and dilated MQAR models use dense boolean masks.
 
 \section{Task 1: supplementary figures and examples}
 \label{app:t1qual}
@@ -283,41 +289,19 @@ Across the three tasks, methods that use information about the data (activation 
 \label{fig:t1mech}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.48\linewidth]{figures/t1_calib_vs_heldout.pdf}
-\caption{Mean calibration output error against held-out WikiText-2 NLL for all conditions with finite perplexity below $10^4$.}
+\noindent\begin{minipage}[t]{0.40\linewidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{figures/t1_calib_vs_heldout.pdf}
+\makeatletter\def\@captype{figure}\makeatother\caption{Mean calibration output error against held-out WikiText-2 NLL for all conditions with finite perplexity below $10^4$.}
 \label{fig:t1calib}
-\end{figure}
-
-\textbf{Fixed HellaSwag examples.} The selection rule was fixed before looking at the examples: within the 512-item subset, take the first four items where FP16 is correct (acc\_norm) and P2 50\% is not, and the first four where Q1 INT3 is wrong and Q2 INT3 is correct. All eight are in \texttt{results/task1/analysis/qualitative\_hellaswag.json}. In item~0 (gold ending~3), FP16 log-likelihoods are $(-28.6, -13.1, -17.4, -14.7)$, and length normalization favours ending~3. Under P2 50\% they are $(-24.6, -11.1, -15.1, -20.7)$: only the gold ending gets worse, and P3 50\% behaves the same way, while Q2 INT4 keeps the FP16 ranking. In item~10, Q1 INT3 lowers every ending by 6--14 nats and changes the ranking, while Q2 INT3 shifts them by 0.5--8 nats and keeps the FP16 choice. So aggressive pruning damages particular continuations, while poor quantization adds broad noise.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\linewidth}\vspace{0pt}\sloppy
+\textbf{Fixed HellaSwag examples.} The selection rule was fixed before looking at the examples: within the 512-item subset, take the first four items where FP16 is correct (acc\_norm) and P2 50\% is not, and the first four where Q1 INT3 is wrong and Q2 INT3 is correct. All eight are in \path{results/task1/analysis/qualitative_hellaswag.json}. In item~0 (gold ending~3), FP16 log-likelihoods are $(-28.6, -13.1, -17.4, -14.7)$, and length normalization favours ending~3. Under P2 50\% they are $(-24.6, -11.1, -15.1, -20.7)$: only the gold ending gets worse, and P3 50\% behaves the same way, while Q2 INT4 keeps the FP16 ranking. In item~10, Q1 INT3 lowers every ending by 6--14 nats and changes the ranking, while Q2 INT3 shifts them by 0.5--8 nats and keeps the FP16 choice. So aggressive pruning damages particular continuations, while poor quantization adds broad noise.
+\end{minipage}
 
 \section{Task 2: supplementary results}
 \label{app:b3}
 
-\textbf{B3 prediction}, recorded in \texttt{results/task2/part\_b/B3\_prediction.md} before any hybrid was trained: (i) near accuracy at $K=16$ at least that of linear attention; (ii) mixed accuracy within about 10 points of the successful linear seeds; (iii) lower seed variance than linear attention. The selection rule was the final checkpoint. The persistent state is 2 linear heads $\times$ $(32{\times}32+32)$ FP32 values plus a $2\times33\times64$ FP16 local buffer, 16,896 bytes per layer, exactly the 4-head linear model's state. Parameters are identical (437,824). All three predictions failed.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/t2_b_distance_heatmaps.pdf}
-\caption{MQAR mixed-regime test accuracy by source--query distance bin and test load $K$; $^*$ marks the trained $K$. Three seeds pooled.}
-\label{fig:t2heat}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/t2_b_learning_curves.pdf}
-\caption{MQAR development accuracy during training at the trained $K$ (mean over seeds, range shaded; dotted line $1/K$, dashed line $1/64$).}
-\label{fig:t2curves}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.75\linewidth]{figures/t2_b_forward_sweep.pdf}
-\caption{Forward-only sweep with fixed random inputs ($B=8$). The window and dilated variants build explicit $T\times T$ masks; parallel linear attention materializes $T\times T$ per head and runs out of memory at 8,192, while the chunked recurrent form keeps a $d\times d$ state.}
-\label{fig:t2sweep}
-\end{figure}
-
+\textbf{Part A.}
 \begin{table}[H]
 \caption{Part A: latency (ms), peak allocated memory for forward plus backward (MiB above inputs), and maximum absolute error of the output and of $\partial Q$ against dense FP32 at $L=4{,}096$. FlashAttention and cuDNN SDPA report ``no available kernel'' on the T4; default SDPA dispatches to the memory-efficient kernel at every shape.}
 \label{tab:t2a}
@@ -330,7 +314,7 @@ Across the three tasks, methods that use information about the data (activation 
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
 Implementation & bits & Fwd & Fwd+bwd & Mem & Fwd & Fwd+bwd & Mem & Err.\ out / $\partial Q$\\
 \midrule
-\input{tables/t2a.tex}
+\inputtable{tables/t2a.tex}
 \bottomrule
 \end{tabular}
 \end{table}
@@ -342,9 +326,40 @@ Implementation & bits & Fwd & Fwd+bwd & Mem & Fwd & Fwd+bwd & Mem & Err.\ out / 
 \label{fig:t2a}
 \end{figure}
 
+\textbf{Part B.} \textbf{B3 prediction}, recorded in \texttt{results/task2/part\_b/B3\_prediction.md} before any hybrid was trained: (i) near accuracy at $K=16$ at least that of linear attention; (ii) mixed accuracy within about 10 points of the successful linear seeds; (iii) lower seed variance than linear attention. The selection rule was the final checkpoint. The persistent state is 2 linear heads $\times$ $(32{\times}32+32)$ FP32 values plus a $2\times33\times64$ FP16 local buffer, 16,896 bytes per layer, exactly the 4-head linear model's state. Parameters are identical (437,824). All three predictions failed.
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/t2_c_selections.pdf}
+\includegraphics[width=0.9\linewidth]{figures/t2_b_distance_heatmaps.pdf}
+\caption{MQAR mixed-regime test accuracy by source--query distance bin and test load $K$; $^*$ marks the trained $K$. Three seeds pooled.}
+\label{fig:t2heat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/t2_b_learning_curves.pdf}
+\caption{MQAR development accuracy during training at the trained $K$ (mean over seeds, range shaded; dotted line $1/K$, dashed line $1/64$).}
+\label{fig:t2curves}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/t2_b_forward_sweep.pdf}
+\caption{Forward-only sweep with fixed random inputs ($B=8$). The window and dilated variants build explicit $T\times T$ masks; parallel linear attention materializes $T\times T$ per head and runs out of memory at 8,192, while the chunked recurrent form keeps a $d\times d$ state.}
+\label{fig:t2sweep}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/t2_c_systems.pdf}
+\caption{Packed-cache encode/decode cost and decode-step latency with and without unpacking (ten warmed repetitions; serialized bytes equal the formula in every case).}
+\label{fig:t2sys}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\raggedright\textbf{Part C.}\par\vspace{4pt}
+\centering
+\includegraphics[width=0.82\linewidth]{figures/t2_c_selections.pdf}
 \caption{Aligned FP16 selections for six fixed cases (one per context length and evidence position, eight distractors). Grey: gold evidence; red: distractor records; bars: retained FP16 positions. Each title gives the answer of every policy.}
 \label{fig:t2sel}
 \end{figure}
@@ -356,41 +371,34 @@ Implementation & bits & Fwd & Fwd+bwd & Mem & Fwd & Fwd+bwd & Mem & Err.\ out / 
 \label{fig:t2cells}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.75\linewidth]{figures/t2_c_systems.pdf}
-\caption{Packed-cache encode/decode cost and decode-step latency with and without unpacking (ten warmed repetitions; serialized bytes equal the formula in every case).}
-\label{fig:t2sys}
-\end{figure}
-
 \section{Task 3: supplementary results}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/t3_distill_curves.pdf}
+\begin{minipage}[t]{0.53\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/t3_distill_curves.pdf}
 \caption{Training forward KL against teacher-scored tokens. On-policy KL is measured on each student's own rollouts, so the two methods' curves are not directly comparable.}
 \label{fig:t3curves}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/t3_expected_vs_empirical.pdf}
+\caption{Bank expected acceptance against empirical accepted/examined, per draft, workload and $\gamma$.}
+\label{fig:t3exp}
+\end{minipage}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/t3_bank_alignment.pdf}
+\includegraphics[width=0.9\linewidth]{figures/t3_bank_alignment.pdf}
 \caption{Expected one-token acceptance on every prefix bank (supplied teacher and original-draft banks, our exact-speculative bank, and the four students' own rollouts) for math and short-form prompts.}
 \label{fig:t3banks}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/t3_alignment_by_position.pdf}
+\includegraphics[width=0.9\linewidth]{figures/t3_alignment_by_position.pdf}
 \caption{Expected acceptance on the teacher bank by response position and workload.}
 \label{fig:t3pos}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.45\linewidth]{figures/t3_expected_vs_empirical.pdf}
-\caption{Bank expected acceptance against empirical accepted/examined, per draft, workload and $\gamma$.}
-\label{fig:t3exp}
 \end{figure}
 
 \textbf{Examples} (selection rules fixed in \texttt{task3/analysis.py}; texts in \texttt{results/task3/analysis/qualitative.json}). \emph{Aligned prefix disagreement:} at position 3 of \texttt{SHORT-familiar-0009}, a low-entropy formatting token, TV to the target is 0.97 for the original draft, 0.08 for off-policy s6304 and 0.96 for on-policy s6304. Off-policy training fixed a template-specific token that on-policy training did not. \emph{Standalone flips:} on the first three GSM8K prompts where the original draft and off-policy s6304 disagree, the off-policy draft is right each time. In two of them, however, the reasoning text sampled at temperature 1 is incoherent and the correct number appears almost by chance. Answer-only accuracy therefore flatters a small draft sampled at temperature 1, which is one more reason not to equate draft accuracy with draft usefulness. \emph{Speculation on a short answer:} for \texttt{SHORT-shifted-0009} every draft outputs ``June'' (2 tokens), and the speculative run is at 0.46--0.50 of target-only throughput because the overhead of one speculative round cannot be recovered on such short outputs.
